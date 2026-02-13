@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"
+      xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+<h:head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>My Account</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <link href="#{facesContext.externalContext.requestContextPath}/assets/css/site.css" rel="stylesheet"/>
+</h:head>
+<h:body>
+    <nav class="navbar navbar-dark main-nav mb-4">
+        <div class="container py-1">
+            <a class="navbar-brand" href="#{facesContext.externalContext.requestContextPath}/home">SHOPFLOW</a>
+            <a class="btn btn-sm btn-light" href="#{facesContext.externalContext.requestContextPath}/products">Shop</a>
+        </div>
+    </nav>
+
+    <main class="container pb-5 app-main">
+        <div class="mb-3">
+            <p class="hero-note mb-1">Account</p>
+            <h3 class="mb-1">My Order History</h3>
+            <p class="section-caption mb-0">Search orders by user id and track their status.</p>
+        </div>
+        <h:messages globalOnly="true" styleClass="alert alert-info" errorClass="alert alert-danger"/>
+
+        <h:form styleClass="panel p-3 mb-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-4">
+                    <label class="form-label">User ID</label>
+                    <h:inputText styleClass="form-control" value="#{userAccountBean.userId}"/>
+                </div>
+                <div class="col-12 col-md-3">
+                    <h:commandButton styleClass="btn btn-success" value="Load Orders" action="#{userAccountBean.loadOrders}"/>
+                </div>
+            </div>
+        </h:form>
+
+        <div class="panel p-3">
+            <h5>Orders</h5>
+            <ui:fragment rendered="#{empty userAccountBean.orders}">
+                <p class="small-muted mb-0">No orders to display.</p>
+            </ui:fragment>
+            <ui:fragment rendered="#{not empty userAccountBean.orders}">
+                <div class="table-responsive">
+                    <table class="table align-middle clean-table">
+                        <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Date</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Items</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <ui:repeat value="#{userAccountBean.orders}" var="order">
+                            <tr>
+                                <td>#{order.id}</td>
+                                <td>#{order.orderDate}</td>
+                                <td>$#{order.totalAmount}</td>
+                                <td><span class="order-status status-#{order.status}">#{order.status}</span></td>
+                                <td>
+                                    <ul class="mb-0">
+                                        <ui:repeat value="#{order.items}" var="it">
+                                            <li>#{it.product.name} x #{it.quantity}</li>
+                                        </ui:repeat>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </ui:repeat>
+                        </tbody>
+                    </table>
+                </div>
+            </ui:fragment>
+        </div>
+    </main>
+</h:body>
+</html>
